@@ -1,0 +1,221 @@
+<!-- test -->
+<p>hi</p><!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Berry Pickers Rehearsal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter+Tight:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm rehearsal tool, nothing between Hashim and the script.
+   IDEA: a cue card held up in a blueberry field at dusk.
+   PICTURE: the live clock and the 5:30–7:00 band, then the script itself.
+   COLOUR and TYPE: blueberry ink dominant, field green zone, gold accent; Literata for the script, Inter Tight for controls.
+   LAYOUT: sticky control deck on top, one readable column of sections below. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f3fa,#14132b);--card:light-dark(#ffffff,#1e1d3d);--ink:light-dark(#1b1a3a,#ecebfa);--soft:light-dark(#5c5b80,#a9a8cc);
+--berry:light-dark(#2f2c72,#8f8bf0);--deck:light-dark(#2b2867,#0d0c22);--field:#3f9a63;--gold:#e3a83b;--red:#d2513f;--line:light-dark(#dddcef,#2e2d55)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
+button{font:600 15px "Inter Tight",system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid transparent;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.deck{position:sticky;top:0;z-index:5;background:var(--deck);color:#f1f0ff;padding:14px max(4vw,14px) 16px;box-shadow:0 6px 18px rgb(0 0 0/.18)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.clock{font:700 clamp(40px,9vw,64px)/1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.status{font-weight:600;padding:6px 12px;border-radius:999px;background:rgb(255 255 255/.12);white-space:nowrap}
+.status.ok{background:var(--field)}.status.over{background:var(--red)}
+.now{color:#cfcdf5;font-size:15px}
+.bar{position:relative;height:16px;border-radius:8px;background:rgb(255 255 255/.14);margin:12px 0 6px;overflow:hidden}
+.zone{position:absolute;top:0;bottom:0;background:rgb(63 154 99/.55)}
+.fill{position:absolute;top:0;bottom:0;left:0;background:var(--gold);width:0;transition:width .3s linear}
+.ticks{display:flex;justify-content:space-between;font-size:13px;color:#bdbbe8;font-variant-numeric:tabular-nums}
+.go{background:var(--gold);color:#1b1a3a}.ghost{background:transparent;color:#f1f0ff;border-color:rgb(255 255 255/.35)}
+.rec{background:transparent;color:#f1f0ff;border-color:rgb(255 255 255/.35)}.rec[aria-pressed=true]{background:var(--red);border-color:var(--red)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:currentColor;margin-right:7px;vertical-align:1px}
+.rec[aria-pressed=true] .dot{animation:pulse 1.2s infinite}@keyframes pulse{50%{opacity:.3}}
+@media(prefers-reduced-motion:reduce){.rec .dot{animation:none}.fill{transition:none}}
+main{max-width:860px;margin:0 auto;padding:22px max(4vw,14px) 60px}
+.note{color:var(--soft);font-size:14px;margin:0 0 16px}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px;transition:border-color .2s,box-shadow .2s;scroll-margin-top:220px}
+.sec.cur{border-color:var(--gold);box-shadow:0 0 0 3px rgb(227 168 59/.35)}
+.sec.done{opacity:.62}
+.sh{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.sh h2{margin:0;font-size:17px;color:var(--berry)}
+.times{font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+.times b.ok{color:var(--field)}.times b.long{color:var(--red)}
+.txt{font-family:Literata,Georgia,serif;font-size:var(--fs,19px);line-height:1.6;margin:10px 0 0}
+.txt p{margin:0 0 .7em}.txt p:last-child{margin:0}
+.read{font-style:italic;color:var(--soft);border-left:3px solid var(--gold);padding-left:12px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tools button{background:var(--card);color:var(--ink);border-color:var(--line)}
+.take{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:12px}
+.take h3{margin:0 0 6px;font-size:16px}
+.take video{width:100%;max-height:420px;margin-top:8px;border-radius:10px;background:#000}
+.cam{position:absolute;right:max(4vw,14px);bottom:-96px;width:150px;aspect-ratio:4/3;object-fit:cover;border-radius:12px;border:3px solid var(--gold);background:#000;transform:scaleX(-1);box-shadow:0 6px 16px rgb(0 0 0/.3)}
+@media(max-width:600px){.cam{width:110px;bottom:-80px}}
+.dl{display:inline-block;margin-top:8px;color:var(--berry);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left}
+h2.big{font-size:20px;margin:28px 0 10px}
+@media(max-width:600px){.deck{padding-bottom:12px}.sec{scroll-margin-top:250px}.btns button{flex:1 1 40%}}
+</style>
+</head>
+<body>
+<div class="deck">
+  <div class="row" style="justify-content:space-between">
+    <div class="row"><span class="clock" id="clock">0:00</span><span class="status" id="status">Ready</span></div>
+    <span class="now" id="now">Press Start, then Next at each section</span>
+  </div>
+  <div class="bar" aria-hidden="true"><div class="zone" id="zone"></div><div class="fill" id="fill"></div></div>
+  <div class="ticks"><span>0:00</span><span>5:30 — 7:00 target</span><span>8:00</span></div>
+  <div class="row btns" style="margin-top:10px">
+    <button class="go" id="start">Start</button>
+    <button class="ghost" id="next" disabled>Next section</button>
+    <button class="ghost" id="stop" disabled>Finish</button>
+    <button class="ghost" id="reset">Reset</button>
+    <button class="rec" id="rec" aria-pressed="false"><span class="dot"></span>Record video</button>
+  </div>
+  <video id="cam" class="cam" muted playsinline autoplay hidden></video>
+</div>
+
+<main>
+  <p class="note" id="recnote"></p>
+  <div id="takes"></div>
+  <div class="tools"><button id="smaller">Smaller text</button><button id="bigger">Bigger text</button></div>
+  <div id="secs"></div>
+  <h2 class="big">Past run-throughs</h2>
+  <div id="hist"><p class="note">Your finished runs will show up here, with the time for each section.</p></div>
+</main>
+
+<script>
+{
+const S=[
+{n:"Introduction",t:45,p:["“Blackflies don’t discriminate.” That’s from the first page of The Berry Pickers by Amanda Peters, after white store owners claim Indigenous people make good berry pickers because their blood is “sour.” The blackflies might not discriminate, but the people in this novel do, and it costs one family fifty years.","It starts in 1962, when a Mi’kmaq family from Nova Scotia is picking blueberries in Maine, and four-year-old Ruthie disappears from a rock at the edge of the field. The story switches between two narrators: Joe, her brother and the last person to see her, and Norma, a girl raised by a white family in Maine."]},
+{n:"Theme",t:50,p:["My theme is that guilt and secrets don’t fade when you bury them; they shape your whole life, and only the truth can start to heal them.","Joe hides his guilt from the very first night. At six, he decides his mother would have been better off losing him instead, and calls it “a simple matter of math.” He never tells anyone. Norma carries a secret she doesn’t even know about. She dreams about a woman with her mother’s face and a brother she doesn’t have, and she always felt that her house “was not my house.” Nothing heals until the truth comes out, and the last chapter is titled “Ruthie,” because she finally gets her real name back."]},
+{n:"Character Spotlight: Joe",t:50,p:["I chose Joe for my character spotlight. At the start, he’s a scared kid who tells Ruthie, “Don’t you tell Mom, Ruthie,” right before she disappears. She keeps a tiny secret for him, and he ends up carrying a huge one for the rest of his life.","As he grows up, the guilt turns into anger. After his brother Charlie is killed, Joe says he “bottled that rage,” and it comes out as drinking, hurting his wife Cora, and running away from his family. By the end, he’s dying, but he comes home, makes peace with his daughter Leah, and is reunited with Ruthie. Telling the story honestly is his growth, but it comes too late to undo the damage."]},
+{n:"Important Passage (pp. 11–12)",t:105,p:["My passage is on pages 11 and 12. It’s the last moment Joe sees Ruthie.","§Read from the book: “I’d never tell on ya, Joe.” … to … “steal the bread I’d discarded.”","This paragraph matters for a few reasons. Joe remembers every detail almost fifty years later, which shows how deeply the guilt is stuck in him. Ruthie’s patched hand-me-down dress shows how poor the family is, and a piece of Joe’s old trousers is sewn into it, almost like part of him goes with her. It also foreshadows the ending: Ruthie has her mother’s face, and that resemblance is what eventually leads to the truth. And the crow stealing the bread while no one’s watching is exactly what happens to Ruthie minutes later."]},
+{n:"Most Significant Conflict",t:25,p:["The obvious answer for the most significant conflict is the kidnapping, but I think it’s Joe versus himself. The kidnapping happens in one afternoon, but Joe’s guilt lasts five decades. It drives almost every choice he makes: the anger, the drinking, leaving, and finally coming home. It’s the theme in action."]},
+{n:"Important Social Topic",t:90,p:["For my social topic, instead of the Sixties Scoop, I chose the exploitation of seasonal migrant farm workers. It’s right there in the title. In the novel, the family gets paid by the crate, and when Ruthie disappears, the police officer won’t help because they aren’t “proper Maine citizens, and known transients.” Days later, the landowner, Mr. Ellis, tells their dad, “This ain’t my problem, Lewis… I need those berries picked,” and threatens to replace them with “other Indians.”","And this isn’t just history. In 2023, a UN expert on modern slavery visited Canada and called the farm and low-wage streams of our Temporary Foreign Worker Program “a breeding ground for contemporary forms of slavery.” Just over 78,000 temporary foreign workers worked in Canadian agriculture in 2024, and migrant workers make up about 15 percent of the agricultural workforce. The seasonal program brings workers mainly from Mexico and the Caribbean for up to 8 months, so just like the berry pickers, they come for the harvest and leave. Their permits are tied to one employer, so if a worker is fired, they can be deported, which makes reporting abuse really risky. And in the last year alone, 36 employers were banned from the program. That’s the same power Mr. Ellis had over Joe’s family sixty years ago."]},
+{n:"Final Thoughts",t:20,p:["I’d definitely recommend The Berry Pickers. The two narrators build suspense, because you figure out the truth before the characters do, and Joe’s flaws make him feel real. My one criticism is that some of Norma’s middle chapters move slowly, but the ending is worth it."]},
+{n:"Conclusion",t:15,p:["The blackflies didn’t discriminate, but people did, and Ruthie’s family lost fifty years partly because no one in power thought a family of berry pickers mattered. So who are the berry pickers today? Thank you."]}
+];
+const MAX=480,LO=330,HI=420;
+const $=id=>document.getElementById(id);
+const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+$("zone").style.left=(LO/MAX*100)+"%";$("zone").style.width=((HI-LO)/MAX*100)+"%";
+
+$("secs").innerHTML=S.map((s,i)=>`<section class="sec" id="s${i}"><div class="sh"><h2>${esc(s.n)}</h2><span class="times" id="t${i}">aim ${fmt(s.t)}</span></div><div class="txt">${s.p.map(x=>x[0]==="§"?`<p class="read">${esc(x.slice(1))}</p>`:`<p>${esc(x)}</p>`).join("")}</div></section>`).join("");
+
+let fs=19;try{fs=+localStorage.getItem("bp_fs")||19}catch(e){}
+const setFs=()=>{document.documentElement.style.setProperty("--fs",fs+"px");try{localStorage.setItem("bp_fs",fs)}catch(e){}};setFs();
+$("smaller").onclick=()=>{fs=Math.max(15,fs-2);setFs()};$("bigger").onclick=()=>{fs=Math.min(30,fs+2);setFs()};
+
+let running=false,t0=0,acc=0,cur=-1,splits=[],segStart=0,timer=null;
+const now=()=>acc+(running?(performance.now()-t0)/1000:0);
+function paint(){
+  const e=now();$("clock").textContent=fmt(e);
+  $("fill").style.width=Math.min(100,e/MAX*100)+"%";
+  const st=$("status");
+  if(cur<0&&e===0){st.textContent="Ready";st.className="status"}
+  else if(e<LO){st.textContent=fmt(LO-e)+" until 5:30";st.className="status"}
+  else if(e<=HI){st.textContent="In range";st.className="status ok"}
+  else{st.textContent="Over 7:00";st.className="status over"}
+  if(cur>=0&&cur<S.length){
+    const se=e-segStart;$("t"+cur).innerHTML=`<b class="${se>S[cur].t+10?"long":""}">${fmt(se)}</b> / aim ${fmt(S[cur].t)}`;
+  }
+}
+function focus(i){
+  S.forEach((_,k)=>{const el=$("s"+k);el.classList.toggle("cur",k===i);el.classList.toggle("done",k<i)});
+  if(i>=0&&i<S.length){$("now").textContent="Now: "+S[i].n;$("s"+i).scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})}
+}
+function closeSeg(){
+  if(cur<0||cur>=S.length)return;
+  const d=now()-segStart;splits[cur]=d;
+  $("t"+cur).innerHTML=`<b class="${d>S[cur].t+10?"long":"ok"}">${fmt(d)}</b> / aim ${fmt(S[cur].t)}`;
+}
+$("start").onclick=()=>{
+  if(!running){
+    if(cur<0){cur=0;segStart=0;splits=[];focus(0);$("next").disabled=false;$("stop").disabled=false;if(recOn)startRec()}
+    running=true;t0=performance.now();$("start").textContent="Pause";timer=setInterval(paint,250);
+    if(rec&&rec.state==="paused")rec.resume();
+  }else{
+    acc=now();running=false;clearInterval(timer);$("start").textContent="Resume";paint();
+    if(rec&&rec.state==="recording")rec.pause();
+  }
+};
+$("next").onclick=()=>{
+  if(cur<0)return;closeSeg();segStart=now();cur++;
+  if(cur>=S.length){finish();return}
+  focus(cur);paint();
+};
+$("stop").onclick=()=>finish();
+function finish(){
+  if(cur<0)return;
+  if(cur<S.length)closeSeg();
+  const total=now();running=false;clearInterval(timer);acc=total;paint();
+  $("start").textContent="Start";$("start").disabled=true;$("next").disabled=true;$("stop").disabled=true;
+  cur=S.length;focus(S.length);$("now").textContent="Run finished: "+fmt(total);
+  saveRun(total);stopRec(total);
+}
+$("reset").onclick=()=>{
+  running=false;clearInterval(timer);acc=0;cur=-1;splits=[];
+  $("start").textContent="Start";$("start").disabled=false;$("next").disabled=true;$("stop").disabled=true;
+  S.forEach((s,i)=>$("t"+i).textContent="aim "+fmt(s.t));focus(-1);$("now").textContent="Press Start, then Next at each section";
+  if(rec&&rec.state!=="inactive"){discard=true;rec.stop()}
+  paint();window.scrollTo({top:0});
+};
+
+/* recording: works when this file is opened directly in a browser */
+let recOn=false,rec=null,chunks=[],stream=null,discard=false,takeNo=0;
+const canRec=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
+$("recnote").textContent=canRec?"Turn on Record video before you press Start. Each run is saved below so you can watch it back.":"Video recording isn’t available in this view. The timer and script still work.";
+$("rec").onclick=async()=>{
+  if(recOn){recOn=false;$("rec").setAttribute("aria-pressed","false");if(rec&&rec.state!=="inactive")rec.stop();if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$("cam").hidden=true;return}
+  if(!canRec){$("recnote").textContent="This view blocks the camera and microphone. Open the downloaded file in Chrome on a laptop to record, or film yourself with your phone’s camera while you practise here.";return}
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:true,video:{width:{ideal:1280},height:{ideal:720},facingMode:"user"}});
+    recOn=true;$("rec").setAttribute("aria-pressed","true");
+    const cam=$("cam");cam.srcObject=stream;cam.hidden=false;cam.play().catch(()=>{});
+    $("recnote").textContent="Camera and microphone on. Recording starts when you press Start.";
+    if(running)startRec();
+  }catch(e){$("recnote").textContent="The camera or microphone was blocked. Click the icon at the left of the address bar, allow both, reload, and try again."}
+};
+function startRec(){
+  if(!stream)return;chunks=[];discard=false;
+  const mt=["video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));
+  try{rec=mt?new MediaRecorder(stream,{mimeType:mt}):new MediaRecorder(stream)}catch(e){$("recnote").textContent="This browser can’t record video.";return}
+  rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  rec.onstop=()=>{
+    if(discard||!chunks.length){discard=false;return}
+    const blob=new Blob(chunks,{type:rec.mimeType||"video/webm"});const url=URL.createObjectURL(blob);
+    const ext=(rec.mimeType||"").includes("mp4")?"mp4":"webm";takeNo++;
+    const box=document.createElement("div");box.className="take";
+    box.innerHTML=`<h3></h3><video controls playsinline src="${url}"></video><a class="dl" href="${url}" download="berry-pickers-take-${takeNo}.${ext}">Save this recording</a>`;
+    box.querySelector("h3").textContent=`Take ${takeNo} · ${$("clock").textContent}`;
+    $("takes").prepend(box);
+  };
+  rec.start(1000);
+}
+function stopRec(){if(rec&&rec.state!=="inactive")rec.stop()}
+
+/* history */
+function load(){try{return JSON.parse(localStorage.getItem("bp_runs")||"[]")}catch(e){return[]}}
+function saveRun(total){
+  const runs=load();runs.unshift({d:new Date().toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}),total,splits:S.map((_,i)=>splits[i]||0)});
+  try{localStorage.setItem("bp_runs",JSON.stringify(runs.slice(0,8)))}catch(e){}
+  hist();
+}
+function hist(){
+  const runs=load();if(!runs.length)return;
+  const short=["Intro","Theme","Joe","Passage","Conflict","Social","Final","Concl."];
+  $("hist").innerHTML=`<div class="scroll"><table><thead><tr><th>Run</th><th>Total</th>${short.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${runs.map(r=>{const ok=r.total>=LO&&r.total<=HI;return `<tr><td>${esc(r.d)}</td><td><b style="color:${ok?"var(--field)":"var(--red)"}">${fmt(r.total)}</b></td>${r.splits.map(x=>`<td>${x?fmt(x):"–"}</td>`).join("")}</tr>`}).join("")}</tbody></table></div>`;
+}
+hist();paint();
+document.addEventListener("keydown",e=>{if(e.target.tagName==="BUTTON")return;if(e.code==="Space"){e.preventDefault();$("start").click()}else if(e.key==="ArrowRight"||e.key==="Enter"){if(!$("next").disabled)$("next").click()}});
+}
+</script>
+</body>
+</html>
